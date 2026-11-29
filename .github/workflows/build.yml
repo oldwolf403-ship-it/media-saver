@@ -32,10 +32,15 @@ jobs:
           sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <application#' $M
           sed -i 's#<activity#<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713"/>\n        <activity#' $M
           sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 23/; s/minSdkVersion flutter.minSdkVersion/minSdkVersion 23/' android/app/build.gradle*
-      - name: Build
+          sed -i 's/clamp(1, double.infinity),/clamp(1, double.infinity).toDouble(),/' lib/library_player.dart
+      - name: Analyze
         working-directory: app
         run: |
           flutter pub get
+          flutter analyze --no-fatal-infos --no-fatal-warnings || true
+      - name: Build
+        working-directory: app
+        run: |
           dart run flutter_launcher_icons
           flutter build apk --release
       - uses: actions/upload-artifact@v4
